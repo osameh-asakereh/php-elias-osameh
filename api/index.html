@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Todo API</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 500px;
+      margin: 60px auto;
+      background: #f5f5f5;
+    }
+
+    h1 { color: #333; }
+
+    input {
+      padding: 8px;
+      width: 70%;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 16px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 24px;
+    }
+
+    li {
+      background: white;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      border-left: 4px solid #4CAF50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-btn {
+      background: #e53935;
+      padding: 4px 10px;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📝 Todo-lista</h1>
+
+  <input type="text" id="taskInput" placeholder="Ny todo...">
+  <button onclick="addTodo()">Lägg till</button>
+
+  <ul id="todoList"></ul>
+
+  <script>
+    // Hämta alla todos från API:et och visa dem
+    async function fetchTodos() {
+      const res   = await fetch('/todos');
+      const todos = await res.json();
+
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+
+      todos.forEach(todo => {
+        const li = document.createElement('li');
+
+        const span = document.createElement('span');
+        span.textContent = todo.task;
+
+        const btn = document.createElement('button');
+        btn.textContent = '🗑️ Ta bort';
+        btn.className = 'delete-btn';
+        btn.onclick = () => deleteTodo(todo.id);
+
+        li.appendChild(span);
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    // Skicka en ny todo till API:et via POST
+    async function addTodo() {
+      const input = document.getElementById('taskInput');
+      const task  = input.value.trim();
+
+      if (!task) return;
+
+      await fetch('/todos', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ task })
+      });
+
+      input.value = '';
+      fetchTodos();
+    }
+
+    // Skicka DELETE-request till API:et
+    async function deleteTodo(id) {
+      await fetch('/todos/' + id, { method: 'DELETE' });
+      fetchTodos();
+    }
+
+    // Ladda todos direkt när sidan öppnas
+    fetchTodos();
+  </script>
+
+</body>
+</html>
